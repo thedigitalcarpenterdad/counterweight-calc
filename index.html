@@ -264,6 +264,36 @@
     align-items: baseline;
   }
 
+  .warning-box {
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .warning-box.warn {
+    background: #fff3cd;
+    border-left: 4px solid #d4831a;
+    color: #7a4a00;
+    display: block;
+  }
+
+  .warning-box.danger {
+    background: #fde8e8;
+    border-left: 4px solid #c0392b;
+    color: #7a0000;
+    display: block;
+  }
+
+  .warning-box .warn-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
   .add-btn {
     width: 100%;
     padding: 16px;
@@ -517,6 +547,8 @@ function addRow() {
         </div>
       </div>
 
+      <div id="warnings-${id}"></div>
+
       <div style="margin-top:12px;">
         <div class="field-label">Notes</div>
         <input class="field-input" type="text" id="notes-${id}" placeholder="Optional field notes..." oninput="updateSummary()">
@@ -544,16 +576,83 @@ function calc(id) {
 
   const resultEl = document.getElementById(`result-${id}`);
   const formulaEl = document.getElementById(`formula-${id}`);
+  const warningsEl = document.getElementById(`warnings-${id}`);
 
   if (!isNaN(outboard) && !isNaN(load) && !isNaN(sf) && !isNaN(inboard) && inboard > 0) {
     const result = Math.ceil((outboard * load * sf) / inboard);
     resultEl.textContent = result.toLocaleString();
     resultEl.className = result > 3000 ? 'result-value warning' : 'result-value';
     formulaEl.innerHTML = `(<span>${outboard}"</span> × <span>${load.toLocaleString()} lbs</span> × <span>${sf}</span>) ÷ <span>${inboard}"</span>`;
+
+    // ── COMPLIANCE WARNINGS ─────────────────────────────────────────
+    let warnings = [];
+
+    // 1. Outboard > 78" (6'-6") — requires PE-stamped design
+    if (outboard > 78) {
+      warnings.push({
+        level: 'danger',
+        title: '⛔ PE Design Required',
+        body: `Outboard is ${outboard}" (${(outboard/12).toFixed(1)}'), which exceeds the OSHA 6'-6" (78") standard limit. A licensed Professional Engineer must review and stamp the rigging design before loading. Do not load this outrigger without a PE-stamped plan. [OSHA 1926.452]`
+      });
+    }
+
+    // 2. Inboard < 1.5× outboard — beam ratio violation
+    const minInboard = outboard * 1.5;
+    if (inboard < minInboard) {
+      warnings.push({
+        level: 'danger',
+        title: '⛔ Inboard Distance Too Short',
+        body: `Inboard is ${inboard}" but minimum required is ${minInboard.toFixed(0)}" (1.5 × ${outboard}" outboard). Increase the inboard anchor distance or shorten the outboard reach. This setup does not meet OSHA/DOB inboard ratio requirements.`
+      });
+    }
+
+    // 3. Safety factor < 4
+    if (sf < 4) {
+      warnings.push({
+        level: 'danger',
+        title: '⛔ Safety Factor Below OSHA Minimum',
+        body: `Safety Factor of ${sf} is below the OSHA minimum of 4. Per OSHA 29 CFR 1926.451(d)(19), counterweights must resist at least 4× the tipping moment. Do not use a safety factor less than 4.`
+      });
+    }
+
+    // 4. Load < 1,000 lbs — below DOB standard
+    if (load < 1000) {
+      warnings.push({
+        level: 'warn',
+        title: '⚠️ Load Below NYC DOB Standard',
+        body: `Load of ${load} lbs is below the NYC DOB standard platform load of 1,000 lbs. Confirm with your Engineer of Record that a lower design load is appropriate for this outrigger.`
+      });
+    }
+
+    // 5. Result > 3,000 lbs — flag for attention
+    if (result > 3000) {
+      warnings.push({
+        level: 'warn',
+        title: '⚠️ High Counterweight Required',
+        body: `Required stabilization of ${result.toLocaleString()} lbs is unusually high. Verify field measurements and confirm counterweight availability. Consider shortening outboard reach or increasing inboard distance.`
+      });
+    }
+
+    // Render warnings
+    if (warnings.length > 0) {
+      warningsEl.innerHTML = warnings.map(w =>
+        `<div class="warning-box ${w.level}">
+          <div class="warn-title">${w.title}</div>
+          ${w.body}
+        </div>`
+      ).join('');
+    } else {
+      warningsEl.innerHTML = `<div class="warning-box warn" style="background:#e8f5e9;border-left-color:#2e7d32;color:#1b5e20;display:block">
+        <div class="warn-title">✅ Setup Compliant</div>
+        Outboard, inboard, load, and safety factor all meet OSHA/NYC DOB requirements.
+      </div>`;
+    }
+
   } else {
     resultEl.textContent = '—';
     resultEl.className = 'result-value';
     formulaEl.textContent = 'Enter outboard, load, safety factor, and inboard above';
+    warningsEl.innerHTML = '';
   }
   updateSummary();
 }
