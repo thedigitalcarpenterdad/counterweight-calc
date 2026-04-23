@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Outrigger Counterweight Calculator — Niche Waterproofing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: #1a3a5c;
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .header-left h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c8a951;
+    letter-spacing: 0.5px;
+  }
+
+  .header-left p {
+    font-size: 11px;
+    color: #aac4e0;
+    margin-top: 2px;
+  }
+
+  .header-right {
+    font-size: 11px;
+    text-align: right;
+    color: #aac4e0;
+  }
+
+  .formula-badge {
+    background: #c8a951;
+    color: #1a3a5c;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  .job-info {
+    background: white;
+    margin: 12px;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border-left: 4px solid #1a3a5c;
+  }
+
+  .job-info h2 {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a3a5c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .job-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .job-grid .full {
+    grid-column: 1 / -1;
+  }
+
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+  }
+
+  .field-input {
+    width: 100%;
+    border: 1.5px solid #dde3ea;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #1a1a2e;
+    background: #f8fafc;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: #1a3a5c;
+    background: white;
+  }
+
+  .rows-section {
+    margin: 0 12px 12px;
+  }
+
+  .rows-section h2 {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a3a5c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .outrigger-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: #1a3a5c;
+    color: white;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-header span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #c8a951;
+  }
+
+  .delete-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .delete-btn:hover { background: rgba(255,255,255,0.3); }
+
+  .card-body {
+    padding: 14px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .card-grid .full {
+    grid-column: 1 / -1;
+  }
+
+  .elev-buttons {
+    display: flex;
+    gap: 6px;
+  }
+
+  .elev-btn {
+    flex: 1;
+    padding: 9px 4px;
+    border: 1.5px solid #dde3ea;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .elev-btn.active {
+    background: #1a3a5c;
+    border-color: #1a3a5c;
+    color: white;
+  }
+
+  .formula-row {
+    background: #f0f4f8;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 2px;
+  }
+
+  .formula-display {
+    font-size: 11px;
+    color: #666;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .formula-display span {
+    color: #1a3a5c;
+    font-weight: 600;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .result-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a3a5c;
+    letter-spacing: -1px;
+  }
+
+  .result-value.warning {
+    color: #d4831a;
+  }
+
+  .result-unit {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    margin-left: 4px;
+    align-self: flex-end;
+    margin-bottom: 4px;
+  }
+
+  .result-right {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 16px;
+    background: white;
+    border: 2px dashed #1a3a5c;
+    border-radius: 12px;
+    color: #1a3a5c;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .add-btn:hover {
+    background: #e8f0f8;
+  }
+
+  .summary-card {
+    background: #1a3a5c;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 0 12px 12px;
+    color: white;
+  }
+
+  .summary-card h2 {
+    font-size: 12px;
+    font-weight: 700;
+    color: #c8a951;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .summary-table th {
+    color: #aac4e0;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 4px 6px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .summary-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    color: white;
+  }
+
+  .summary-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .summary-table .req-stab {
+    font-weight: 700;
+    color: #c8a951;
+    font-size: 14px;
+  }
+
+  .print-btn {
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+    padding: 16px;
+    background: #c8a951;
+    border: none;
+    border-radius: 12px;
+    color: #1a3a5c;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+  }
+
+  .print-btn:hover { background: #b8952a; }
+
+  .disclaimer {
+    margin: 0 12px 20px;
+    padding: 12px;
+    background: #fff3cd;
+    border-radius: 10px;
+    border-left: 4px solid #c8a951;
+    font-size: 11px;
+    color: #5a4500;
+    line-height: 1.5;
+  }
+
+  .disclaimer strong { color: #1a3a5c; }
+
+  /* Print styles */
+  @media print {
+    body { background: white; }
+    .header { position: relative; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .add-btn, .print-btn, .delete-btn { display: none; }
+    .outrigger-card { break-inside: avoid; }
+    .card-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  @media (min-width: 600px) {
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
+    .job-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>NICHE WATERPROOFING</h1>
+    <p>Outrigger Scaffold Counterweight Calculator</p>
+    <div class="formula-badge">REQ. STAB. = (Outboard × Load × SF) ÷ Inboard</div>
+  </div>
+</div>
+
+<!-- JOB INFO -->
+<div class="job-info">
+  <h2>Job Information</h2>
+  <div class="job-grid">
+    <div class="full">
+      <div class="field-label">Job Address</div>
+      <input class="field-input" type="text" id="jobAddress" placeholder="e.g. 137 5th Ave, New York NY">
+    </div>
+    <div>
+      <div class="field-label">Foreman Name</div>
+      <input class="field-input" type="text" id="foreman" placeholder="Name">
+    </div>
+    <div>
+      <div class="field-label">Visit #</div>
+      <input class="field-input" type="number" id="visitNum" placeholder="1" value="1" min="1">
+    </div>
+    <div>
+      <div class="field-label">Date</div>
+      <input class="field-input" type="date" id="visitDate">
+    </div>
+    <div>
+      <div class="field-label">Weather</div>
+      <input class="field-input" type="text" id="weather" placeholder="Clear, 65°F">
+    </div>
+  </div>
+</div>
+
+<!-- OUTRIGGER ROWS -->
+<div class="rows-section">
+  <h2>Outrigger Calculations</h2>
+  <div id="rowsContainer"></div>
+
+  <button class="add-btn" onclick="addRow()">＋ Add Outrigger</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-card" id="summaryCard">
+  <h2>Summary — All Outriggers</h2>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Floor</th>
+        <th>Elev</th>
+        <th>Outboard"</th>
+        <th>Inboard"</th>
+        <th>Req. Stab (lbs)</th>
+      </tr>
+    </thead>
+    <tbody id="summaryBody">
+      <tr><td colspan="6" style="color:#aac4e0;font-style:italic;padding:12px 6px;">Add outriggers above to see summary</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- PRINT -->
+<button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <strong>⚠️ Engineering Disclaimer:</strong> This calculator is a field reference tool only. All counterweight calculations must be verified by a licensed Professional Engineer prior to loading any outrigger scaffold system. Niche Waterproofing, LLC assumes no liability for errors in field measurement or calculation. When in doubt, consult the Engineer of Record.
+</div>
+
+<script>
+let rowCount = 0;
+
+// Set today's date
+document.getElementById('visitDate').valueAsDate = new Date();
+
+function addRow() {
+  rowCount++;
+  const id = rowCount;
+  const container = document.getElementById('rowsContainer');
+
+  const card = document.createElement('div');
+  card.className = 'outrigger-card';
+  card.id = `card-${id}`;
+  card.innerHTML = `
+    <div class="card-header">
+      <span>OUTRIGGER #${id}</span>
+      <button class="delete-btn" onclick="deleteRow(${id})" title="Remove">×</button>
+    </div>
+    <div class="card-body">
+      <div class="card-grid">
+        <div>
+          <div class="field-label">Floor / Level</div>
+          <input class="field-input" type="text" id="floor-${id}" placeholder="e.g. 17, Roof, BH" oninput="calc(${id})">
+        </div>
+        <div>
+          <div class="field-label">Elevation</div>
+          <div class="elev-buttons">
+            <div class="elev-btn" onclick="setElev(${id},'N')">N</div>
+            <div class="elev-btn" onclick="setElev(${id},'S')">S</div>
+            <div class="elev-btn" onclick="setElev(${id},'E')">E</div>
+            <div class="elev-btn" onclick="setElev(${id},'W')">W</div>
+          </div>
+          <input type="hidden" id="elev-${id}" value="">
+        </div>
+        <div>
+          <div class="field-label">Outboard (inches)</div>
+          <input class="field-input" type="number" id="outboard-${id}" placeholder='e.g. 60' min="0" oninput="calc(${id})">
+        </div>
+        <div>
+          <div class="field-label">Load (lbs)</div>
+          <input class="field-input" type="number" id="load-${id}" value="1000" min="0" oninput="calc(${id})">
+        </div>
+        <div>
+          <div class="field-label">Safety Factor</div>
+          <input class="field-input" type="number" id="sf-${id}" value="4" min="1" step="0.5" oninput="calc(${id})">
+        </div>
+        <div>
+          <div class="field-label">Inboard (inches)</div>
+          <input class="field-input" type="number" id="inboard-${id}" placeholder='e.g. 128' min="1" oninput="calc(${id})">
+        </div>
+      </div>
+
+      <div class="formula-row">
+        <div class="formula-display" id="formula-${id}">
+          Enter outboard, load, safety factor, and inboard above
+        </div>
+        <div class="result-row">
+          <div class="result-label">Required Stabilization</div>
+          <div class="result-right">
+            <div class="result-value" id="result-${id}">—</div>
+            <div class="result-unit">lbs</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="field-label">Notes</div>
+        <input class="field-input" type="text" id="notes-${id}" placeholder="Optional field notes..." oninput="updateSummary()">
+      </div>
+    </div>
+  `;
+  container.appendChild(card);
+  updateSummary();
+}
+
+function setElev(id, dir) {
+  document.getElementById(`elev-${id}`).value = dir;
+  const btns = document.querySelectorAll(`#card-${id} .elev-btn`);
+  btns.forEach(b => {
+    b.classList.toggle('active', b.textContent === dir);
+  });
+  updateSummary();
+}
+
+function calc(id) {
+  const outboard = parseFloat(document.getElementById(`outboard-${id}`).value);
+  const load = parseFloat(document.getElementById(`load-${id}`).value);
+  const sf = parseFloat(document.getElementById(`sf-${id}`).value);
+  const inboard = parseFloat(document.getElementById(`inboard-${id}`).value);
+
+  const resultEl = document.getElementById(`result-${id}`);
+  const formulaEl = document.getElementById(`formula-${id}`);
+
+  if (!isNaN(outboard) && !isNaN(load) && !isNaN(sf) && !isNaN(inboard) && inboard > 0) {
+    const result = Math.ceil((outboard * load * sf) / inboard);
+    resultEl.textContent = result.toLocaleString();
+    resultEl.className = result > 3000 ? 'result-value warning' : 'result-value';
+    formulaEl.innerHTML = `(<span>${outboard}"</span> × <span>${load.toLocaleString()} lbs</span> × <span>${sf}</span>) ÷ <span>${inboard}"</span>`;
+  } else {
+    resultEl.textContent = '—';
+    resultEl.className = 'result-value';
+    formulaEl.textContent = 'Enter outboard, load, safety factor, and inboard above';
+  }
+  updateSummary();
+}
+
+function deleteRow(id) {
+  const card = document.getElementById(`card-${id}`);
+  if (card) card.remove();
+  updateSummary();
+}
+
+function updateSummary() {
+  const tbody = document.getElementById('summaryBody');
+  const cards = document.querySelectorAll('.outrigger-card');
+
+  if (cards.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:#aac4e0;font-style:italic;padding:12px 6px;">Add outriggers above to see summary</td></tr>';
+    return;
+  }
+
+  let html = '';
+  cards.forEach(card => {
+    const id = card.id.replace('card-', '');
+    const floor = document.getElementById(`floor-${id}`)?.value || '—';
+    const elev = document.getElementById(`elev-${id}`)?.value || '—';
+    const outboard = document.getElementById(`outboard-${id}`)?.value || '—';
+    const inboard = document.getElementById(`inboard-${id}`)?.value || '—';
+    const result = document.getElementById(`result-${id}`)?.textContent || '—';
+    const rowNum = card.querySelector('.card-header span').textContent.replace('OUTRIGGER #', '');
+
+    html += `<tr>
+      <td>${rowNum}</td>
+      <td>${floor}</td>
+      <td>${elev}</td>
+      <td>${outboard}"</td>
+      <td>${inboard}"</td>
+      <td class="req-stab">${result}</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = html;
+}
+
+// Start with 4 rows like the example
+addRow(); addRow(); addRow(); addRow();
+</script>
+</body>
+</html>
